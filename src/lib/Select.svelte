@@ -2,20 +2,26 @@
   import { ChevronsUpDown, Check } from 'lucide-svelte';
   import type { DropdownPair } from './types';
 
-let { options = [],
+let { options,
       value = $bindable(null),
       placeholder = "Select a product",
       disabled = false,
       name = "",
       required = false,
-    } = $props();
+    }: {
+      options: DropdownPair[];
+      value?: string | null;
+      placeholder?: string;
+      disabled?: boolean;
+      name?: string;
+      required?: boolean;
+     } = $props();
 
 let selectedLabel = $derived(
   options.find(o => o.value === value)?.label ?? null
 );
 let open = $state(false);
 let focusedIndex = $state(-1);
-let usingKeyboard = $state(false);
 
 function handleOptionSelect(option: DropdownPair) {
   value = option.value;
@@ -24,7 +30,6 @@ function handleOptionSelect(option: DropdownPair) {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  usingKeyboard = true;
   switch (event.key) {
     case 'ArrowDown':
       event.preventDefault();
@@ -112,13 +117,12 @@ function handleClickOutside(event: MouseEvent) {
       {#each options as option, index}
         <li 
           class="mx-1 px-3 py-2.5 rounded-lg cursor-pointer flex items-center justify-between
-                {index === focusedIndex ? 'bg-[#E1FF2C]' : ''}
-                {!usingKeyboard ? 'hover:bg-[#E1FF2C]' : ''}"
+                {index === focusedIndex ? 'bg-[#E1FF2C]' : ''}"
           role="option"
           id="option-{index}"
           aria-selected={option.value === value}
           onclick={() => handleOptionSelect(option)}
-          onmouseenter={() => { usingKeyboard = false; focusedIndex = index; }}
+          onmouseenter={() => { focusedIndex = index; }}
         >
           {option.label}
           {#if option.value === value}
